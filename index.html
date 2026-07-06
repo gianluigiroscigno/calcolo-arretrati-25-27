@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a3b2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arretrati 25-26">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Calcolo Arretrati Contrattuali 2025-2026</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --ink: #2b2a28;
+    --muted: #6b6862;
+    --accent: #8a3b2b;
+    --accent-soft: #f0e0da;
+    --line: #e6e1d8;
+    --good: #2f6f4f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+  .tabbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .tabbtn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fbfaf7;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tabbtn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fbfaf7;
+    font-size: 0.95rem;
+    color: var(--ink);
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6862' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 18px;
+  }
+  .band-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .band-btn {
+    padding: 10px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fbfaf7;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .band-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .range-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .range-error {
+    color: var(--accent);
+    font-size: 0.82rem;
+    margin-top: 8px;
+    display: none;
+  }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .result-header {
+    background: var(--accent);
+    color: white;
+    padding: 18px 20px;
+  }
+  .result-header .label { font-size: 0.78rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .result-header .value { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; }
+  .result-header .range { font-size: 0.8rem; opacity: 0.9; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  td { padding: 10px 20px; border-bottom: 1px solid var(--line); }
+  td.k { color: var(--muted); }
+  td.v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+  tr.total td { font-weight: 700; color: var(--good); font-size: 0.95rem; padding-top: 12px; padding-bottom: 12px;}
+  tr.total { border-top: 2px solid var(--line); }
+  details { margin-top: 4px; border-top: 1px solid var(--line); }
+  summary {
+    padding: 12px 20px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:before { content: "▸ "; }
+  details[open] summary:before { content: "▾ "; }
+  .foot-note {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 16px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calcolo Arretrati Contrattuali 2025–2026</h1>
+  <div class="subtitle">Seleziona categoria, profilo, anzianità e intervallo di mesi per calcolare l'arretrato netto</div>
+  <div class="card">
+    <div class="field">
+      <label>Categoria</label>
+      <div class="tabbar" id="sheetTabs"></div>
+    </div>
+    <div class="field">
+      <label>Profilo professionale</label>
+      <select id="profileSelect"></select>
+    </div>
+    <div class="field">
+      <label>Anzianità di servizio</label>
+      <div class="band-grid" id="bandGrid"></div>
+    </div>
+    <div class="field">
+      <label>Intervallo di mesi</label>
+      <div class="range-grid">
+        <select id="fromSelect"></select>
+        <select id="toSelect"></select>
+      </div>
+      <div class="range-error" id="rangeError">Il mese "Da" deve precedere (o coincidere con) il mese "A".</div>
+    </div>
+  </div>
+  <div class="result-card">
+    <div class="result-header">
+      <div class="label">Totale netto arretrato per il periodo</div>
+      <div class="value" id="totalValue">€ 0,00</div>
+      <div class="range" id="rangeLabel"></div>
+    </div>
+    <table id="detailTable"></table>
+    <details>
+      <summary>Mostra scomposizione mese per mese</summary>
+      <table id="monthlyTable"></table>
+    </details>
+  </div>
+  <div class="foot-note">
+    Calcolo basato sui dati contrattuali forniti nel foglio di lavoro originale (incrementi tabellari 1.1.2025 e 1.1.2026, IVC mensili, ritenuta previdenziale 11,15%, IRPEF 23%). Il periodo "Tredicesima 2025" rappresenta la quota di tredicesima mensilità maturata nel 2025. I valori sono arrotondati a 2 decimali. Verifica sempre con l'Ufficio del Personale o il proprio cedolino per importi definitivi.
+  </div>
+</div>
+<script>
+const DATA = {"Docenti": {"Docente scuola infanzia e primaria e personale educativo": {"0 - 8": {"incremento2025": 38.44, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 11.21, "ivc_mag2025": 11.21, "ivc_giu2025": 11.21, "ivc_lug2025": 18.68, "ivc_ago2025": 18.68, "ivc_set2025": 18.68, "ivc_ott2025": 18.68, "ivc_nov2025": 18.68, "ivc_dic2025": 18.68, "ivc_13a2025": 18.68, "competenza_lorda_2025": 499.72, "ivc_percepita_2025": 164.39, "imponibile_prev_2025": 335.33, "ritenuta_prev_2025": 37.39, "lordo_netto_contributi_2025": 297.94, "imposta_2025": 68.53, "totale_netto_2025": 229.41, "incremento2026": 76.89, "ivc_gen2026": 18.68, "ivc_feb2026": 18.68, "ivc_mar2026": 18.68, "ivc_apr2026": 18.68, "ivc_mag2026": 18.68, "ivc_giu2026": 18.68, "ivc_lug2026": 18.68, "ivc_ago2026": 18.68, "competenza_lorda_2026": 615.12, "ivc_percepita_2026": 149.44, "imponibile_prev_2026": 465.68, "ritenuta_prev_2026": 51.92, "lordo_netto_contributi_2026": 413.76, "imposta_2026": 95.16, "totale_netto_2026": 318.59, "totale_2025_2026": 548.01}, "9 - 14": {"incremento2025": 42.51, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 12.4, "ivc_mag2025": 12.4, "ivc_giu2025": 12.4, "ivc_lug2025": 20.66, "ivc_ago2025": 20.66, "ivc_set2025": 20.66, "ivc_ott2025": 20.66, "ivc_nov2025": 20.66, "ivc_dic2025": 20.66, "ivc_13a2025": 20.66, "competenza_lorda_2025": 552.63, "ivc_percepita_2025": 181.82, "imponibile_prev_2025": 370.81, "ritenuta_prev_2025": 41.35, "lordo_netto_contributi_2025": 329.46, "imposta_2025": 75.78, "totale_netto_2025": 253.69, "incremento2026": 85.03, "ivc_gen2026": 20.66, "ivc_feb2026": 20.66, "ivc_mar2026": 20.66, "ivc_apr2026": 20.66, "ivc_mag2026": 20.66, "ivc_giu2026": 20.66, "ivc_lug2026": 20.66, "ivc_ago2026": 20.66, "competenza_lorda_2026": 680.24, "ivc_percepita_2026": 165.28, "imponibile_prev_2026": 514.96, "ritenuta_prev_2026": 57.42, "lordo_netto_contributi_2026": 457.54, "imposta_2026": 105.23, "totale_netto_2026": 352.31, "totale_2025_2026": 606.0}, "15 - 20": {"incremento2025": 46.08, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 13.44, "ivc_mag2025": 13.44, "ivc_giu2025": 13.44, "ivc_lug2025": 22.39, "ivc_ago2025": 22.39, "ivc_set2025": 22.39, "ivc_ott2025": 22.39, "ivc_nov2025": 22.39, "ivc_dic2025": 22.39, "ivc_13a2025": 22.39, "competenza_lorda_2025": 599.04, "ivc_percepita_2025": 197.05, "imponibile_prev_2025": 401.99, "ritenuta_prev_2025": 44.82, "lordo_netto_contributi_2025": 357.17, "imposta_2025": 82.15, "totale_netto_2025": 275.02, "incremento2026": 92.17, "ivc_gen2026": 22.39, "ivc_feb2026": 22.39, "ivc_mar2026": 22.39, "ivc_apr2026": 22.39, "ivc_mag2026": 22.39, "ivc_giu2026": 22.39, "ivc_lug2026": 22.39, "ivc_ago2026": 22.39, "competenza_lorda_2026": 737.36, "ivc_percepita_2026": 179.12, "imponibile_prev_2026": 558.24, "ritenuta_prev_2026": 62.24, "lordo_netto_contributi_2026": 496.0, "imposta_2026": 114.08, "totale_netto_2026": 381.92, "totale_2025_2026": 656.94}, "21 - 27": {"incremento2025": 49.56, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 14.45, "ivc_mag2025": 14.45, "ivc_giu2025": 14.45, "ivc_lug2025": 24.09, "ivc_ago2025": 24.09, "ivc_set2025": 24.09, "ivc_ott2025": 24.09, "ivc_nov2025": 24.09, "ivc_dic2025": 24.09, "ivc_13a2025": 24.09, "competenza_lorda_2025": 644.28, "ivc_percepita_2025": 211.98, "imponibile_prev_2025": 432.3, "ritenuta_prev_2025": 48.2, "lordo_netto_contributi_2025": 384.1, "imposta_2025": 88.34, "totale_netto_2025": 295.76, "incremento2026": 99.14, "ivc_gen2026": 24.09, "ivc_feb2026": 24.09, "ivc_mar2026": 24.09, "ivc_apr2026": 24.09, "ivc_mag2026": 24.09, "ivc_giu2026": 24.09, "ivc_lug2026": 24.09, "ivc_ago2026": 24.09, "competenza_lorda_2026": 793.12, "ivc_percepita_2026": 192.72, "imponibile_prev_2026": 600.4, "ritenuta_prev_2026": 66.94, "lordo_netto_contributi_2026": 533.46, "imposta_2026": 122.69, "totale_netto_2026": 410.76, "totale_2025_2026": 706.52}, "28 - 34": {"incremento2025": 53.02, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 15.46, "ivc_mag2025": 15.46, "ivc_giu2025": 15.46, "ivc_lug2025": 25.77, "ivc_ago2025": 25.77, "ivc_set2025": 25.77, "ivc_ott2025": 25.77, "ivc_nov2025": 25.77, "ivc_dic2025": 25.77, "ivc_13a2025": 25.77, "competenza_lorda_2025": 689.26, "ivc_percepita_2025": 226.77, "imponibile_prev_2025": 462.49, "ritenuta_prev_2025": 51.57, "lordo_netto_contributi_2025": 410.92, "imposta_2025": 94.51, "totale_netto_2025": 316.41, "incremento2026": 106.06, "ivc_gen2026": 25.77, "ivc_feb2026": 25.77, "ivc_mar2026": 25.77, "ivc_apr2026": 25.77, "ivc_mag2026": 25.77, "ivc_giu2026": 25.77, "ivc_lug2026": 25.77, "ivc_ago2026": 25.77, "competenza_lorda_2026": 848.48, "ivc_percepita_2026": 206.16, "imponibile_prev_2026": 642.32, "ritenuta_prev_2026": 71.62, "lordo_netto_contributi_2026": 570.7, "imposta_2026": 131.26, "totale_netto_2026": 439.44, "totale_2025_2026": 755.85}, "da 35": {"incremento2025": 55.64, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 16.22, "ivc_mag2025": 16.22, "ivc_giu2025": 16.22, "ivc_lug2025": 27.04, "ivc_ago2025": 27.04, "ivc_set2025": 27.04, "ivc_ott2025": 27.04, "ivc_nov2025": 27.04, "ivc_dic2025": 27.04, "ivc_13a2025": 27.04, "competenza_lorda_2025": 723.32, "ivc_percepita_2025": 237.94, "imponibile_prev_2025": 485.38, "ritenuta_prev_2025": 54.12, "lordo_netto_contributi_2025": 431.26, "imposta_2025": 99.19, "totale_netto_2025": 332.07, "incremento2026": 111.29, "ivc_gen2026": 27.04, "ivc_feb2026": 27.04, "ivc_mar2026": 27.04, "ivc_apr2026": 27.04, "ivc_mag2026": 27.04, "ivc_giu2026": 27.04, "ivc_lug2026": 27.04, "ivc_ago2026": 27.04, "competenza_lorda_2026": 890.32, "ivc_percepita_2026": 216.32, "imponibile_prev_2026": 674.0, "ritenuta_prev_2026": 75.15, "lordo_netto_contributi_2026": 598.85, "imposta_2026": 137.74, "totale_netto_2026": 461.11, "totale_2025_2026": 793.18}}, "Docente diplomato ist. secondaria II grado": {"0 - 8": {"incremento2025": 38.44, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 11.21, "ivc_mag2025": 11.21, "ivc_giu2025": 11.21, "ivc_lug2025": 18.68, "ivc_ago2025": 18.68, "ivc_set2025": 18.68, "ivc_ott2025": 18.68, "ivc_nov2025": 18.68, "ivc_dic2025": 18.68, "ivc_13a2025": 18.68, "competenza_lorda_2025": 499.72, "ivc_percepita_2025": 164.39, "imponibile_prev_2025": 335.33, "ritenuta_prev_2025": 37.39, "lordo_netto_contributi_2025": 297.94, "imposta_2025": 68.53, "totale_netto_2025": 229.41, "incremento2026": 76.89, "ivc_gen2026": 18.68, "ivc_feb2026": 18.68, "ivc_mar2026": 18.68, "ivc_apr2026": 18.68, "ivc_mag2026": 18.68, "ivc_giu2026": 18.68, "ivc_lug2026": 18.68, "ivc_ago2026": 18.68, "competenza_lorda_2026": 615.12, "ivc_percepita_2026": 149.44, "imponibile_prev_2026": 465.68, "ritenuta_prev_2026": 51.92, "lordo_netto_contributi_2026": 413.76, "imposta_2026": 95.16, "totale_netto_2026": 318.59, "totale_2025_2026": 548.01}, "9 - 14": {"incremento2025": 42.51, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 12.4, "ivc_mag2025": 12.4, "ivc_giu2025": 12.4, "ivc_lug2025": 20.66, "ivc_ago2025": 20.66, "ivc_set2025": 20.66, "ivc_ott2025": 20.66, "ivc_nov2025": 20.66, "ivc_dic2025": 20.66, "ivc_13a2025": 20.66, "competenza_lorda_2025": 552.63, "ivc_percepita_2025": 181.82, "imponibile_prev_2025": 370.81, "ritenuta_prev_2025": 41.35, "lordo_netto_contributi_2025": 329.46, "imposta_2025": 75.78, "totale_netto_2025": 253.69, "incremento2026": 85.03, "ivc_gen2026": 20.66, "ivc_feb2026": 20.66, "ivc_mar2026": 20.66, "ivc_apr2026": 20.66, "ivc_mag2026": 20.66, "ivc_giu2026": 20.66, "ivc_lug2026": 20.66, "ivc_ago2026": 20.66, "competenza_lorda_2026": 680.24, "ivc_percepita_2026": 165.28, "imponibile_prev_2026": 514.96, "ritenuta_prev_2026": 57.42, "lordo_netto_contributi_2026": 457.54, "imposta_2026": 105.23, "totale_netto_2026": 352.31, "totale_2025_2026": 606.0}, "15 - 20": {"incremento2025": 46.1, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 13.44, "ivc_mag2025": 13.44, "ivc_giu2025": 13.44, "ivc_lug2025": 22.4, "ivc_ago2025": 22.4, "ivc_set2025": 22.4, "ivc_ott2025": 22.4, "ivc_nov2025": 22.4, "ivc_dic2025": 22.4, "ivc_13a2025": 22.4, "competenza_lorda_2025": 599.3, "ivc_percepita_2025": 197.12, "imponibile_prev_2025": 402.18, "ritenuta_prev_2025": 44.84, "lordo_netto_contributi_2025": 357.34, "imposta_2025": 82.19, "totale_netto_2025": 275.15, "incremento2026": 92.21, "ivc_gen2026": 22.4, "ivc_feb2026": 22.4, "ivc_mar2026": 22.4, "ivc_apr2026": 22.4, "ivc_mag2026": 22.4, "ivc_giu2026": 22.4, "ivc_lug2026": 22.4, "ivc_ago2026": 22.4, "competenza_lorda_2026": 737.68, "ivc_percepita_2026": 179.2, "imponibile_prev_2026": 558.48, "ritenuta_prev_2026": 62.27, "lordo_netto_contributi_2026": 496.21, "imposta_2026": 114.13, "totale_netto_2026": 382.08, "totale_2025_2026": 657.23}, "21 - 27": {"incremento2025": 51.32, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 14.97, "ivc_mag2025": 14.97, "ivc_giu2025": 14.97, "ivc_lug2025": 24.94, "ivc_ago2025": 24.94, "ivc_set2025": 24.94, "ivc_ott2025": 24.94, "ivc_nov2025": 24.94, "ivc_dic2025": 24.94, "ivc_13a2025": 24.94, "competenza_lorda_2025": 667.16, "ivc_percepita_2025": 219.49, "imponibile_prev_2025": 447.67, "ritenuta_prev_2025": 49.92, "lordo_netto_contributi_2025": 397.75, "imposta_2025": 91.48, "totale_netto_2025": 306.27, "incremento2026": 102.66, "ivc_gen2026": 24.94, "ivc_feb2026": 24.94, "ivc_mar2026": 24.94, "ivc_apr2026": 24.94, "ivc_mag2026": 24.94, "ivc_giu2026": 24.94, "ivc_lug2026": 24.94, "ivc_ago2026": 24.94, "competenza_lorda_2026": 821.28, "ivc_percepita_2026": 199.52, "imponibile_prev_2026": 621.76, "ritenuta_prev_2026": 69.33, "lordo_netto_contributi_2026": 552.43, "imposta_2026": 127.06, "totale_netto_2026": 425.37, "totale_2025_2026": 731.65}, "28 - 34": {"incremento2025": 54.71, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 15.96, "ivc_mag2025": 15.96, "ivc_giu2025": 15.96, "ivc_lug2025": 26.59, "ivc_ago2025": 26.59, "ivc_set2025": 26.59, "ivc_ott2025": 26.59, "ivc_nov2025": 26.59, "ivc_dic2025": 26.59, "ivc_13a2025": 26.59, "competenza_lorda_2025": 711.23, "ivc_percepita_2025": 234.01, "imponibile_prev_2025": 477.22, "ritenuta_prev_2025": 53.21, "lordo_netto_contributi_2025": 424.01, "imposta_2025": 97.52, "totale_netto_2025": 326.49, "incremento2026": 109.44, "ivc_gen2026": 26.59, "ivc_feb2026": 26.59, "ivc_mar2026": 26.59, "ivc_apr2026": 26.59, "ivc_mag2026": 26.59, "ivc_giu2026": 26.59, "ivc_lug2026": 26.59, "ivc_ago2026": 26.59, "competenza_lorda_2026": 875.52, "ivc_percepita_2026": 212.72, "imponibile_prev_2026": 662.8, "ritenuta_prev_2026": 73.9, "lordo_netto_contributi_2026": 588.9, "imposta_2026": 135.45, "totale_netto_2026": 453.45, "totale_2025_2026": 779.94}, "da 35": {"incremento2025": 57.38, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 16.73, "ivc_mag2025": 16.73, "ivc_giu2025": 16.73, "ivc_lug2025": 27.89, "ivc_ago2025": 27.89, "ivc_set2025": 27.89, "ivc_ott2025": 27.89, "ivc_nov2025": 27.89, "ivc_dic2025": 27.89, "ivc_13a2025": 27.89, "competenza_lorda_2025": 745.94, "ivc_percepita_2025": 245.42, "imponibile_prev_2025": 500.52, "ritenuta_prev_2025": 55.81, "lordo_netto_contributi_2025": 444.71, "imposta_2025": 102.28, "totale_netto_2025": 342.43, "incremento2026": 114.77, "ivc_gen2026": 27.89, "ivc_feb2026": 27.89, "ivc_mar2026": 27.89, "ivc_apr2026": 27.89, "ivc_mag2026": 27.89, "ivc_giu2026": 27.89, "ivc_lug2026": 27.89, "ivc_ago2026": 27.89, "competenza_lorda_2026": 918.16, "ivc_percepita_2026": 223.12, "imponibile_prev_2026": 695.04, "ritenuta_prev_2026": 77.5, "lordo_netto_contributi_2026": 617.54, "imposta_2026": 142.03, "totale_netto_2026": 475.51, "totale_2025_2026": 817.94}}, "Docente scuola secondaria I grado": {"0 - 8": {"incremento2025": 41.61, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 12.13, "ivc_mag2025": 12.13, "ivc_giu2025": 12.13, "ivc_lug2025": 20.22, "ivc_ago2025": 20.22, "ivc_set2025": 20.22, "ivc_ott2025": 20.22, "ivc_nov2025": 20.22, "ivc_dic2025": 20.22, "ivc_13a2025": 20.22, "competenza_lorda_2025": 540.93, "ivc_percepita_2025": 177.93, "imponibile_prev_2025": 363.0, "ritenuta_prev_2025": 40.47, "lordo_netto_contributi_2025": 322.53, "imposta_2025": 74.18, "totale_netto_2025": 248.34, "incremento2026": 83.23, "ivc_gen2026": 20.22, "ivc_feb2026": 20.22, "ivc_mar2026": 20.22, "ivc_apr2026": 20.22, "ivc_mag2026": 20.22, "ivc_giu2026": 20.22, "ivc_lug2026": 20.22, "ivc_ago2026": 20.22, "competenza_lorda_2026": 665.84, "ivc_percepita_2026": 161.76, "imponibile_prev_2026": 504.08, "ritenuta_prev_2026": 56.2, "lordo_netto_contributi_2026": 447.88, "imposta_2026": 103.01, "totale_netto_2026": 344.86, "totale_2025_2026": 593.21}, "9 - 14": {"incremento2025": 46.35, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 13.52, "ivc_mag2025": 13.52, "ivc_giu2025": 13.52, "ivc_lug2025": 22.53, "ivc_ago2025": 22.53, "ivc_set2025": 22.53, "ivc_ott2025": 22.53, "ivc_nov2025": 22.53, "ivc_dic2025": 22.53, "ivc_13a2025": 22.53, "competenza_lorda_2025": 602.55, "ivc_percepita_2025": 198.27, "imponibile_prev_2025": 404.28, "ritenuta_prev_2025": 45.08, "lordo_netto_contributi_2025": 359.2, "imposta_2025": 82.62, "totale_netto_2025": 276.59, "incremento2026": 92.7, "ivc_gen2026": 22.53, "ivc_feb2026": 22.53, "ivc_mar2026": 22.53, "ivc_apr2026": 22.53, "ivc_mag2026": 22.53, "ivc_giu2026": 22.53, "ivc_lug2026": 22.53, "ivc_ago2026": 22.53, "competenza_lorda_2026": 741.6, "ivc_percepita_2026": 180.24, "imponibile_prev_2026": 561.36, "ritenuta_prev_2026": 62.59, "lordo_netto_contributi_2026": 498.77, "imposta_2026": 114.72, "totale_netto_2026": 384.05, "totale_2025_2026": 660.64}, "15 - 20": {"incremento2025": 50.48, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 14.72, "ivc_mag2025": 14.72, "ivc_giu2025": 14.72, "ivc_lug2025": 24.54, "ivc_ago2025": 24.54, "ivc_set2025": 24.54, "ivc_ott2025": 24.54, "ivc_nov2025": 24.54, "ivc_dic2025": 24.54, "ivc_13a2025": 24.54, "competenza_lorda_2025": 656.24, "ivc_percepita_2025": 215.94, "imponibile_prev_2025": 440.3, "ritenuta_prev_2025": 49.09, "lordo_netto_contributi_2025": 391.21, "imposta_2025": 89.98, "totale_netto_2025": 301.23, "incremento2026": 100.98, "ivc_gen2026": 24.54, "ivc_feb2026": 24.54, "ivc_mar2026": 24.54, "ivc_apr2026": 24.54, "ivc_mag2026": 24.54, "ivc_giu2026": 24.54, "ivc_lug2026": 24.54, "ivc_ago2026": 24.54, "competenza_lorda_2026": 807.84, "ivc_percepita_2026": 196.32, "imponibile_prev_2026": 611.52, "ritenuta_prev_2026": 68.18, "lordo_netto_contributi_2026": 543.34, "imposta_2026": 124.97, "totale_netto_2026": 418.37, "totale_2025_2026": 719.6}, "21 - 27": {"incremento2025": 54.57, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 15.91, "ivc_mag2025": 15.91, "ivc_giu2025": 15.91, "ivc_lug2025": 26.52, "ivc_ago2025": 26.52, "ivc_set2025": 26.52, "ivc_ott2025": 26.52, "ivc_nov2025": 26.52, "ivc_dic2025": 26.52, "ivc_13a2025": 26.52, "competenza_lorda_2025": 709.41, "ivc_percepita_2025": 233.37, "imponibile_prev_2025": 476.04, "ritenuta_prev_2025": 53.08, "lordo_netto_contributi_2025": 422.96, "imposta_2025": 97.28, "totale_netto_2025": 325.68, "incremento2026": 109.14, "ivc_gen2026": 26.52, "ivc_feb2026": 26.52, "ivc_mar2026": 26.52, "ivc_apr2026": 26.52, "ivc_mag2026": 26.52, "ivc_giu2026": 26.52, "ivc_lug2026": 26.52, "ivc_ago2026": 26.52, "competenza_lorda_2026": 873.12, "ivc_percepita_2026": 212.16, "imponibile_prev_2026": 660.96, "ritenuta_prev_2026": 73.7, "lordo_netto_contributi_2026": 587.26, "imposta_2026": 135.07, "totale_netto_2026": 452.19, "totale_2025_2026": 777.87}, "28 - 34": {"incremento2025": 58.63, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 17.1, "ivc_mag2025": 17.1, "ivc_giu2025": 17.1, "ivc_lug2025": 28.5, "ivc_ago2025": 28.5, "ivc_set2025": 28.5, "ivc_ott2025": 28.5, "ivc_nov2025": 28.5, "ivc_dic2025": 28.5, "ivc_13a2025": 28.5, "competenza_lorda_2025": 762.19, "ivc_percepita_2025": 250.8, "imponibile_prev_2025": 511.39, "ritenuta_prev_2025": 57.02, "lordo_netto_contributi_2025": 454.37, "imposta_2025": 104.51, "totale_netto_2025": 349.86, "incremento2026": 117.27, "ivc_gen2026": 28.5, "ivc_feb2026": 28.5, "ivc_mar2026": 28.5, "ivc_apr2026": 28.5, "ivc_mag2026": 28.5, "ivc_giu2026": 28.5, "ivc_lug2026": 28.5, "ivc_ago2026": 28.5, "competenza_lorda_2026": 938.16, "ivc_percepita_2026": 228, "imponibile_prev_2026": 710.16, "ritenuta_prev_2026": 79.18, "lordo_netto_contributi_2026": 630.98, "imposta_2026": 145.12, "totale_netto_2026": 485.85, "totale_2025_2026": 835.72}, "da 35": {"incremento2025": 61.65, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 17.98, "ivc_mag2025": 17.98, "ivc_giu2025": 17.98, "ivc_lug2025": 29.96, "ivc_ago2025": 29.96, "ivc_set2025": 29.96, "ivc_ott2025": 29.96, "ivc_nov2025": 29.96, "ivc_dic2025": 29.96, "ivc_13a2025": 29.96, "competenza_lorda_2025": 801.45, "ivc_percepita_2025": 263.66, "imponibile_prev_2025": 537.79, "ritenuta_prev_2025": 59.96, "lordo_netto_contributi_2025": 477.83, "imposta_2025": 109.9, "totale_netto_2025": 367.93, "incremento2026": 123.32, "ivc_gen2026": 29.96, "ivc_feb2026": 29.96, "ivc_mar2026": 29.96, "ivc_apr2026": 29.96, "ivc_mag2026": 29.96, "ivc_giu2026": 29.96, "ivc_lug2026": 29.96, "ivc_ago2026": 29.96, "competenza_lorda_2026": 986.56, "ivc_percepita_2026": 239.68, "imponibile_prev_2026": 746.88, "ritenuta_prev_2026": 83.28, "lordo_netto_contributi_2026": 663.6, "imposta_2026": 152.63, "totale_netto_2026": 510.97, "totale_2025_2026": 878.9}}, "Docente laureato ist. secondaria II grado": {"0 - 8": {"incremento2025": 41.61, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 12.13, "ivc_mag2025": 12.13, "ivc_giu2025": 12.13, "ivc_lug2025": 20.22, "ivc_ago2025": 20.22, "ivc_set2025": 20.22, "ivc_ott2025": 20.22, "ivc_nov2025": 20.22, "ivc_dic2025": 20.22, "ivc_13a2025": 20.22, "competenza_lorda_2025": 540.93, "ivc_percepita_2025": 177.93, "imponibile_prev_2025": 363.0, "ritenuta_prev_2025": 40.47, "lordo_netto_contributi_2025": 322.53, "imposta_2025": 74.18, "totale_netto_2025": 248.34, "incremento2026": 83.23, "ivc_gen2026": 20.22, "ivc_feb2026": 20.22, "ivc_mar2026": 20.22, "ivc_apr2026": 20.22, "ivc_mag2026": 20.22, "ivc_giu2026": 20.22, "ivc_lug2026": 20.22, "ivc_ago2026": 20.22, "competenza_lorda_2026": 665.84, "ivc_percepita_2026": 161.76, "imponibile_prev_2026": 504.08, "ritenuta_prev_2026": 56.2, "lordo_netto_contributi_2026": 447.88, "imposta_2026": 103.01, "totale_netto_2026": 344.86, "totale_2025_2026": 593.21}, "9 - 14": {"incremento2025": 47.54, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 13.86, "ivc_mag2025": 13.86, "ivc_giu2025": 13.86, "ivc_lug2025": 23.1, "ivc_ago2025": 23.1, "ivc_set2025": 23.1, "ivc_ott2025": 23.1, "ivc_nov2025": 23.1, "ivc_dic2025": 23.1, "ivc_13a2025": 23.1, "competenza_lorda_2025": 618.02, "ivc_percepita_2025": 203.28, "imponibile_prev_2025": 414.74, "ritenuta_prev_2025": 46.24, "lordo_netto_contributi_2025": 368.5, "imposta_2025": 84.75, "totale_netto_2025": 283.74, "incremento2026": 95.09, "ivc_gen2026": 23.1, "ivc_feb2026": 23.1, "ivc_mar2026": 23.1, "ivc_apr2026": 23.1, "ivc_mag2026": 23.1, "ivc_giu2026": 23.1, "ivc_lug2026": 23.1, "ivc_ago2026": 23.1, "competenza_lorda_2026": 760.72, "ivc_percepita_2026": 184.8, "imponibile_prev_2026": 575.92, "ritenuta_prev_2026": 64.22, "lordo_netto_contributi_2026": 511.7, "imposta_2026": 117.69, "totale_netto_2026": 394.01, "totale_2025_2026": 677.76}, "15 - 20": {"incremento2025": 52.02, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 15.17, "ivc_mag2025": 15.17, "ivc_giu2025": 15.17, "ivc_lug2025": 25.28, "ivc_ago2025": 25.28, "ivc_set2025": 25.28, "ivc_ott2025": 25.28, "ivc_nov2025": 25.28, "ivc_dic2025": 25.28, "ivc_13a2025": 25.28, "competenza_lorda_2025": 676.26, "ivc_percepita_2025": 222.47, "imponibile_prev_2025": 453.79, "ritenuta_prev_2025": 50.6, "lordo_netto_contributi_2025": 403.19, "imposta_2025": 92.73, "totale_netto_2025": 310.46, "incremento2026": 104.06, "ivc_gen2026": 25.28, "ivc_feb2026": 25.28, "ivc_mar2026": 25.28, "ivc_apr2026": 25.28, "ivc_mag2026": 25.28, "ivc_giu2026": 25.28, "ivc_lug2026": 25.28, "ivc_ago2026": 25.28, "competenza_lorda_2026": 832.48, "ivc_percepita_2026": 202.24, "imponibile_prev_2026": 630.24, "ritenuta_prev_2026": 70.27, "lordo_netto_contributi_2026": 559.97, "imposta_2026": 128.79, "totale_netto_2026": 431.18, "totale_2025_2026": 741.63}, "21 - 27": {"incremento2025": 57.82, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 16.86, "ivc_mag2025": 16.86, "ivc_giu2025": 16.86, "ivc_lug2025": 28.1, "ivc_ago2025": 28.1, "ivc_set2025": 28.1, "ivc_ott2025": 28.1, "ivc_nov2025": 28.1, "ivc_dic2025": 28.1, "ivc_13a2025": 28.1, "competenza_lorda_2025": 751.66, "ivc_percepita_2025": 247.28, "imponibile_prev_2025": 504.38, "ritenuta_prev_2025": 56.24, "lordo_netto_contributi_2025": 448.14, "imposta_2025": 103.07, "totale_netto_2025": 345.07, "incremento2026": 115.66, "ivc_gen2026": 28.1, "ivc_feb2026": 28.1, "ivc_mar2026": 28.1, "ivc_apr2026": 28.1, "ivc_mag2026": 28.1, "ivc_giu2026": 28.1, "ivc_lug2026": 28.1, "ivc_ago2026": 28.1, "competenza_lorda_2026": 925.28, "ivc_percepita_2026": 224.8, "imponibile_prev_2026": 700.48, "ritenuta_prev_2026": 78.1, "lordo_netto_contributi_2026": 622.38, "imposta_2026": 143.15, "totale_netto_2026": 479.23, "totale_2025_2026": 824.3}, "28 - 34": {"incremento2025": 61.65, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 17.98, "ivc_mag2025": 17.98, "ivc_giu2025": 17.98, "ivc_lug2025": 29.96, "ivc_ago2025": 29.96, "ivc_set2025": 29.96, "ivc_ott2025": 29.96, "ivc_nov2025": 29.96, "ivc_dic2025": 29.96, "ivc_13a2025": 29.96, "competenza_lorda_2025": 801.45, "ivc_percepita_2025": 263.66, "imponibile_prev_2025": 537.79, "ritenuta_prev_2025": 59.96, "lordo_netto_contributi_2025": 477.83, "imposta_2025": 109.9, "totale_netto_2025": 367.93, "incremento2026": 123.32, "ivc_gen2026": 29.96, "ivc_feb2026": 29.96, "ivc_mar2026": 29.96, "ivc_apr2026": 29.96, "ivc_mag2026": 29.96, "ivc_giu2026": 29.96, "ivc_lug2026": 29.96, "ivc_ago2026": 29.96, "competenza_lorda_2026": 986.56, "ivc_percepita_2026": 239.68, "imponibile_prev_2026": 746.88, "ritenuta_prev_2026": 83.28, "lordo_netto_contributi_2026": 663.6, "imposta_2026": 152.63, "totale_netto_2026": 510.97, "totale_2025_2026": 878.9}, "da 35": {"incremento2025": 64.69, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 18.86, "ivc_mag2025": 18.86, "ivc_giu2025": 18.86, "ivc_lug2025": 31.44, "ivc_ago2025": 31.44, "ivc_set2025": 31.44, "ivc_ott2025": 31.44, "ivc_nov2025": 31.44, "ivc_dic2025": 31.44, "ivc_13a2025": 31.44, "competenza_lorda_2025": 840.97, "ivc_percepita_2025": 276.66, "imponibile_prev_2025": 564.31, "ritenuta_prev_2025": 62.92, "lordo_netto_contributi_2025": 501.39, "imposta_2025": 115.32, "totale_netto_2025": 386.07, "incremento2026": 129.4, "ivc_gen2026": 31.44, "ivc_feb2026": 31.44, "ivc_mar2026": 31.44, "ivc_apr2026": 31.44, "ivc_mag2026": 31.44, "ivc_giu2026": 31.44, "ivc_lug2026": 31.44, "ivc_ago2026": 31.44, "competenza_lorda_2026": 1035.2, "ivc_percepita_2026": 251.52, "imponibile_prev_2026": 783.68, "ritenuta_prev_2026": 87.38, "lordo_netto_contributi_2026": 696.3, "imposta_2026": 160.15, "totale_netto_2026": 536.15, "totale_2025_2026": 922.22}}}, "ATA": {"Collaboratore scolastico": {"0 - 8": {"incremento2025": 29.93, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 8.73, "ivc_mag2025": 8.73, "ivc_giu2025": 8.73, "ivc_lug2025": 14.55, "ivc_ago2025": 14.55, "ivc_set2025": 14.55, "ivc_ott2025": 14.55, "ivc_nov2025": 14.55, "ivc_dic2025": 14.55, "ivc_13a2025": 14.55, "competenza_lorda_2025": 389.09, "ivc_percepita_2025": 128.04, "imponibile_prev_2025": 261.05, "ritenuta_prev_2025": 29.11, "lordo_netto_contributi_2025": 231.94, "imposta_2025": 53.35, "totale_netto_2025": 178.6, "incremento2026": 59.87, "ivc_gen2026": 14.55, "ivc_feb2026": 14.55, "ivc_mar2026": 14.55, "ivc_apr2026": 14.55, "ivc_mag2026": 14.55, "ivc_giu2026": 14.55, "ivc_lug2026": 14.55, "ivc_ago2026": 14.55, "competenza_lorda_2026": 478.96, "ivc_percepita_2026": 116.4, "imponibile_prev_2026": 362.56, "ritenuta_prev_2026": 40.43, "lordo_netto_contributi_2026": 322.13, "imposta_2026": 74.09, "totale_netto_2026": 248.04, "totale_2025_2026": 426.64}, "9 - 14": {"incremento2025": 32.51, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 9.48, "ivc_mag2025": 9.48, "ivc_giu2025": 9.48, "ivc_lug2025": 15.8, "ivc_ago2025": 15.8, "ivc_set2025": 15.8, "ivc_ott2025": 15.8, "ivc_nov2025": 15.8, "ivc_dic2025": 15.8, "ivc_13a2025": 15.8, "competenza_lorda_2025": 422.63, "ivc_percepita_2025": 139.04, "imponibile_prev_2025": 283.59, "ritenuta_prev_2025": 31.62, "lordo_netto_contributi_2025": 251.97, "imposta_2025": 57.95, "totale_netto_2025": 194.02, "incremento2026": 65.02, "ivc_gen2026": 15.8, "ivc_feb2026": 15.8, "ivc_mar2026": 15.8, "ivc_apr2026": 15.8, "ivc_mag2026": 15.8, "ivc_giu2026": 15.8, "ivc_lug2026": 15.8, "ivc_ago2026": 15.8, "competenza_lorda_2026": 520.16, "ivc_percepita_2026": 126.4, "imponibile_prev_2026": 393.76, "ritenuta_prev_2026": 43.9, "lordo_netto_contributi_2026": 349.86, "imposta_2026": 80.47, "totale_netto_2026": 269.39, "totale_2025_2026": 463.41}, "15 - 20": {"incremento2025": 34.38, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 10.03, "ivc_mag2025": 10.03, "ivc_giu2025": 10.03, "ivc_lug2025": 16.71, "ivc_ago2025": 16.71, "ivc_set2025": 16.71, "ivc_ott2025": 16.71, "ivc_nov2025": 16.71, "ivc_dic2025": 16.71, "ivc_13a2025": 16.71, "competenza_lorda_2025": 446.94, "ivc_percepita_2025": 147.06, "imponibile_prev_2025": 299.88, "ritenuta_prev_2025": 33.44, "lordo_netto_contributi_2025": 266.44, "imposta_2025": 61.28, "totale_netto_2025": 205.16, "incremento2026": 68.77, "ivc_gen2026": 16.71, "ivc_feb2026": 16.71, "ivc_mar2026": 16.71, "ivc_apr2026": 16.71, "ivc_mag2026": 16.71, "ivc_giu2026": 16.71, "ivc_lug2026": 16.71, "ivc_ago2026": 16.71, "competenza_lorda_2026": 550.16, "ivc_percepita_2026": 133.68, "imponibile_prev_2026": 416.48, "ritenuta_prev_2026": 46.44, "lordo_netto_contributi_2026": 370.04, "imposta_2026": 85.11, "totale_netto_2026": 284.93, "totale_2025_2026": 490.09}, "21 - 27": {"incremento2025": 36.27, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 10.58, "ivc_mag2025": 10.58, "ivc_giu2025": 10.58, "ivc_lug2025": 17.63, "ivc_ago2025": 17.63, "ivc_set2025": 17.63, "ivc_ott2025": 17.63, "ivc_nov2025": 17.63, "ivc_dic2025": 17.63, "ivc_13a2025": 17.63, "competenza_lorda_2025": 471.51, "ivc_percepita_2025": 155.15, "imponibile_prev_2025": 316.36, "ritenuta_prev_2025": 35.27, "lordo_netto_contributi_2025": 281.09, "imposta_2025": 64.65, "totale_netto_2025": 216.44, "incremento2026": 72.55, "ivc_gen2026": 17.63, "ivc_feb2026": 17.63, "ivc_mar2026": 17.63, "ivc_apr2026": 17.63, "ivc_mag2026": 17.63, "ivc_giu2026": 17.63, "ivc_lug2026": 17.63, "ivc_ago2026": 17.63, "competenza_lorda_2026": 580.4, "ivc_percepita_2026": 141.04, "imponibile_prev_2026": 439.36, "ritenuta_prev_2026": 48.99, "lordo_netto_contributi_2026": 390.37, "imposta_2026": 89.79, "totale_netto_2026": 300.59, "totale_2025_2026": 517.02}, "28 - 34": {"incremento2025": 37.66, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 10.98, "ivc_mag2025": 10.98, "ivc_giu2025": 10.98, "ivc_lug2025": 18.31, "ivc_ago2025": 18.31, "ivc_set2025": 18.31, "ivc_ott2025": 18.31, "ivc_nov2025": 18.31, "ivc_dic2025": 18.31, "ivc_13a2025": 18.31, "competenza_lorda_2025": 489.58, "ivc_percepita_2025": 161.11, "imponibile_prev_2025": 328.47, "ritenuta_prev_2025": 36.62, "lordo_netto_contributi_2025": 291.85, "imposta_2025": 67.12, "totale_netto_2025": 224.72, "incremento2026": 75.34, "ivc_gen2026": 18.31, "ivc_feb2026": 18.31, "ivc_mar2026": 18.31, "ivc_apr2026": 18.31, "ivc_mag2026": 18.31, "ivc_giu2026": 18.31, "ivc_lug2026": 18.31, "ivc_ago2026": 18.31, "competenza_lorda_2026": 602.72, "ivc_percepita_2026": 146.48, "imponibile_prev_2026": 456.24, "ritenuta_prev_2026": 50.87, "lordo_netto_contributi_2026": 405.37, "imposta_2026": 93.23, "totale_netto_2026": 312.13, "totale_2025_2026": 536.86}, "da 35": {"incremento2025": 38.68, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 11.28, "ivc_mag2025": 11.28, "ivc_giu2025": 11.28, "ivc_lug2025": 18.8, "ivc_ago2025": 18.8, "ivc_set2025": 18.8, "ivc_ott2025": 18.8, "ivc_nov2025": 18.8, "ivc_dic2025": 18.8, "ivc_13a2025": 18.8, "competenza_lorda_2025": 502.84, "ivc_percepita_2025": 165.44, "imponibile_prev_2025": 337.4, "ritenuta_prev_2025": 37.62, "lordo_netto_contributi_2025": 299.78, "imposta_2025": 68.95, "totale_netto_2025": 230.83, "incremento2026": 77.37, "ivc_gen2026": 18.8, "ivc_feb2026": 18.8, "ivc_mar2026": 18.8, "ivc_apr2026": 18.8, "ivc_mag2026": 18.8, "ivc_giu2026": 18.8, "ivc_lug2026": 18.8, "ivc_ago2026": 18.8, "competenza_lorda_2026": 618.96, "ivc_percepita_2026": 150.4, "imponibile_prev_2026": 468.56, "ritenuta_prev_2026": 52.24, "lordo_netto_contributi_2026": 416.32, "imposta_2026": 95.75, "totale_netto_2026": 320.56, "totale_2025_2026": 551.39}}, "Operatore": {"0 - 8": {"incremento2025": 30.66, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 8.94, "ivc_mag2025": 8.94, "ivc_giu2025": 8.94, "ivc_lug2025": 14.9, "ivc_ago2025": 14.9, "ivc_set2025": 14.9, "ivc_ott2025": 14.9, "ivc_nov2025": 14.9, "ivc_dic2025": 14.9, "ivc_13a2025": 14.9, "competenza_lorda_2025": 398.58, "ivc_percepita_2025": 131.12, "imponibile_prev_2025": 267.46, "ritenuta_prev_2025": 29.82, "lordo_netto_contributi_2025": 237.64, "imposta_2025": 54.66, "totale_netto_2025": 182.98, "incremento2026": 61.32, "ivc_gen2026": 14.9, "ivc_feb2026": 14.9, "ivc_mar2026": 14.9, "ivc_apr2026": 14.9, "ivc_mag2026": 14.9, "ivc_giu2026": 14.9, "ivc_lug2026": 14.9, "ivc_ago2026": 14.9, "competenza_lorda_2026": 490.56, "ivc_percepita_2026": 119.2, "imponibile_prev_2026": 371.36, "ritenuta_prev_2026": 41.41, "lordo_netto_contributi_2026": 329.95, "imposta_2026": 75.89, "totale_netto_2026": 254.06, "totale_2025_2026": 437.05}, "9 - 14": {"incremento2025": 33.19, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 9.68, "ivc_mag2025": 9.68, "ivc_giu2025": 9.68, "ivc_lug2025": 16.13, "ivc_ago2025": 16.13, "ivc_set2025": 16.13, "ivc_ott2025": 16.13, "ivc_nov2025": 16.13, "ivc_dic2025": 16.13, "ivc_13a2025": 16.13, "competenza_lorda_2025": 431.47, "ivc_percepita_2025": 141.95, "imponibile_prev_2025": 289.52, "ritenuta_prev_2025": 32.28, "lordo_netto_contributi_2025": 257.24, "imposta_2025": 59.16, "totale_netto_2025": 198.07, "incremento2026": 66.38, "ivc_gen2026": 16.13, "ivc_feb2026": 16.13, "ivc_mar2026": 16.13, "ivc_apr2026": 16.13, "ivc_mag2026": 16.13, "ivc_giu2026": 16.13, "ivc_lug2026": 16.13, "ivc_ago2026": 16.13, "competenza_lorda_2026": 531.04, "ivc_percepita_2026": 129.04, "imponibile_prev_2026": 402, "ritenuta_prev_2026": 44.82, "lordo_netto_contributi_2026": 357.18, "imposta_2026": 82.15, "totale_netto_2026": 275.03, "totale_2025_2026": 473.1}, "15 - 20": {"incremento2025": 35.1, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 10.24, "ivc_mag2025": 10.24, "ivc_giu2025": 10.24, "ivc_lug2025": 17.06, "ivc_ago2025": 17.06, "ivc_set2025": 17.06, "ivc_ott2025": 17.06, "ivc_nov2025": 17.06, "ivc_dic2025": 17.06, "ivc_13a2025": 17.06, "competenza_lorda_2025": 456.3, "ivc_percepita_2025": 150.14, "imponibile_prev_2025": 306.16, "ritenuta_prev_2025": 34.14, "lordo_netto_contributi_2025": 272.02, "imposta_2025": 62.57, "totale_netto_2025": 209.46, "incremento2026": 70.21, "ivc_gen2026": 17.06, "ivc_feb2026": 17.06, "ivc_mar2026": 17.06, "ivc_apr2026": 17.06, "ivc_mag2026": 17.06, "ivc_giu2026": 17.06, "ivc_lug2026": 17.06, "ivc_ago2026": 17.06, "competenza_lorda_2026": 561.68, "ivc_percepita_2026": 136.48, "imponibile_prev_2026": 425.2, "ritenuta_prev_2026": 47.41, "lordo_netto_contributi_2026": 377.79, "imposta_2026": 86.89, "totale_netto_2026": 290.9, "totale_2025_2026": 500.36}, "21 - 27": {"incremento2025": 37.01, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 10.79, "ivc_mag2025": 10.79, "ivc_giu2025": 10.79, "ivc_lug2025": 17.99, "ivc_ago2025": 17.99, "ivc_set2025": 17.99, "ivc_ott2025": 17.99, "ivc_nov2025": 17.99, "ivc_dic2025": 17.99, "ivc_13a2025": 17.99, "competenza_lorda_2025": 481.13, "ivc_percepita_2025": 158.3, "imponibile_prev_2025": 322.83, "ritenuta_prev_2025": 36.0, "lordo_netto_contributi_2025": 286.83, "imposta_2025": 65.97, "totale_netto_2025": 220.86, "incremento2026": 74.02, "ivc_gen2026": 17.99, "ivc_feb2026": 17.99, "ivc_mar2026": 17.99, "ivc_apr2026": 17.99, "ivc_mag2026": 17.99, "ivc_giu2026": 17.99, "ivc_lug2026": 17.99, "ivc_ago2026": 17.99, "competenza_lorda_2026": 592.16, "ivc_percepita_2026": 143.92, "imponibile_prev_2026": 448.24, "ritenuta_prev_2026": 49.98, "lordo_netto_contributi_2026": 398.26, "imposta_2026": 91.6, "totale_netto_2026": 306.66, "totale_2025_2026": 527.52}, "28 - 34": {"incremento2025": 38.38, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 11.19, "ivc_mag2025": 11.19, "ivc_giu2025": 11.19, "ivc_lug2025": 18.65, "ivc_ago2025": 18.65, "ivc_set2025": 18.65, "ivc_ott2025": 18.65, "ivc_nov2025": 18.65, "ivc_dic2025": 18.65, "ivc_13a2025": 18.65, "competenza_lorda_2025": 498.94, "ivc_percepita_2025": 164.12, "imponibile_prev_2025": 334.82, "ritenuta_prev_2025": 37.33, "lordo_netto_contributi_2025": 297.49, "imposta_2025": 68.42, "totale_netto_2025": 229.07, "incremento2026": 76.76, "ivc_gen2026": 18.65, "ivc_feb2026": 18.65, "ivc_mar2026": 18.65, "ivc_apr2026": 18.65, "ivc_mag2026": 18.65, "ivc_giu2026": 18.65, "ivc_lug2026": 18.65, "ivc_ago2026": 18.65, "competenza_lorda_2026": 614.08, "ivc_percepita_2026": 149.2, "imponibile_prev_2026": 464.88, "ritenuta_prev_2026": 51.83, "lordo_netto_contributi_2026": 413.05, "imposta_2026": 95.0, "totale_netto_2026": 318.05, "totale_2025_2026": 547.11}, "da 35": {"incremento2025": 39.42, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 11.5, "ivc_mag2025": 11.5, "ivc_giu2025": 11.5, "ivc_lug2025": 19.16, "ivc_ago2025": 19.16, "ivc_set2025": 19.16, "ivc_ott2025": 19.16, "ivc_nov2025": 19.16, "ivc_dic2025": 19.16, "ivc_13a2025": 19.16, "competenza_lorda_2025": 512.46, "ivc_percepita_2025": 168.62, "imponibile_prev_2025": 343.84, "ritenuta_prev_2025": 38.34, "lordo_netto_contributi_2025": 305.5, "imposta_2025": 70.27, "totale_netto_2025": 235.24, "incremento2026": 78.85, "ivc_gen2026": 19.16, "ivc_feb2026": 19.16, "ivc_mar2026": 19.16, "ivc_apr2026": 19.16, "ivc_mag2026": 19.16, "ivc_giu2026": 19.16, "ivc_lug2026": 19.16, "ivc_ago2026": 19.16, "competenza_lorda_2026": 630.8, "ivc_percepita_2026": 153.28, "imponibile_prev_2026": 477.52, "ritenuta_prev_2026": 53.24, "lordo_netto_contributi_2026": 424.28, "imposta_2026": 97.58, "totale_netto_2026": 326.69, "totale_2025_2026": 561.93}}, "Assistente": {"0 - 8": {"incremento2025": 33.36, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 9.73, "ivc_mag2025": 9.73, "ivc_giu2025": 9.73, "ivc_lug2025": 16.22, "ivc_ago2025": 16.22, "ivc_set2025": 16.22, "ivc_ott2025": 16.22, "ivc_nov2025": 16.22, "ivc_dic2025": 16.22, "ivc_13a2025": 16.22, "competenza_lorda_2025": 433.68, "ivc_percepita_2025": 142.73, "imponibile_prev_2025": 290.95, "ritenuta_prev_2025": 32.44, "lordo_netto_contributi_2025": 258.51, "imposta_2025": 59.46, "totale_netto_2025": 199.05, "incremento2026": 66.74, "ivc_gen2026": 16.22, "ivc_feb2026": 16.22, "ivc_mar2026": 16.22, "ivc_apr2026": 16.22, "ivc_mag2026": 16.22, "ivc_giu2026": 16.22, "ivc_lug2026": 16.22, "ivc_ago2026": 16.22, "competenza_lorda_2026": 533.92, "ivc_percepita_2026": 129.76, "imponibile_prev_2026": 404.16, "ritenuta_prev_2026": 45.06, "lordo_netto_contributi_2026": 359.1, "imposta_2026": 82.59, "totale_netto_2026": 276.5, "totale_2025_2026": 475.56}, "9 - 14": {"incremento2025": 36.63, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 10.68, "ivc_mag2025": 10.68, "ivc_giu2025": 10.68, "ivc_lug2025": 17.8, "ivc_ago2025": 17.8, "ivc_set2025": 17.8, "ivc_ott2025": 17.8, "ivc_nov2025": 17.8, "ivc_dic2025": 17.8, "ivc_13a2025": 17.8, "competenza_lorda_2025": 476.19, "ivc_percepita_2025": 156.64, "imponibile_prev_2025": 319.55, "ritenuta_prev_2025": 35.63, "lordo_netto_contributi_2025": 283.92, "imposta_2025": 65.3, "totale_netto_2025": 218.62, "incremento2026": 73.27, "ivc_gen2026": 17.8, "ivc_feb2026": 17.8, "ivc_mar2026": 17.8, "ivc_apr2026": 17.8, "ivc_mag2026": 17.8, "ivc_giu2026": 17.8, "ivc_lug2026": 17.8, "ivc_ago2026": 17.8, "competenza_lorda_2026": 586.16, "ivc_percepita_2026": 142.4, "imponibile_prev_2026": 443.76, "ritenuta_prev_2026": 49.48, "lordo_netto_contributi_2026": 394.28, "imposta_2026": 90.68, "totale_netto_2026": 303.6, "totale_2025_2026": 522.21}, "15 - 20": {"incremento2025": 39.1, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 11.4, "ivc_mag2025": 11.4, "ivc_giu2025": 11.4, "ivc_lug2025": 19, "ivc_ago2025": 19, "ivc_set2025": 19, "ivc_ott2025": 19, "ivc_nov2025": 19, "ivc_dic2025": 19, "ivc_13a2025": 19, "competenza_lorda_2025": 508.3, "ivc_percepita_2025": 167.2, "imponibile_prev_2025": 341.1, "ritenuta_prev_2025": 38.03, "lordo_netto_contributi_2025": 303.07, "imposta_2025": 69.71, "totale_netto_2025": 233.36, "incremento2026": 78.21, "ivc_gen2026": 19, "ivc_feb2026": 19, "ivc_mar2026": 19, "ivc_apr2026": 19, "ivc_mag2026": 19, "ivc_giu2026": 19, "ivc_lug2026": 19, "ivc_ago2026": 19, "competenza_lorda_2026": 625.68, "ivc_percepita_2026": 152, "imponibile_prev_2026": 473.68, "ritenuta_prev_2026": 52.82, "lordo_netto_contributi_2026": 420.86, "imposta_2026": 96.8, "totale_netto_2026": 324.07, "totale_2025_2026": 557.43}, "21 - 27": {"incremento2025": 41.54, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 12.11, "ivc_mag2025": 12.11, "ivc_giu2025": 12.11, "ivc_lug2025": 20.19, "ivc_ago2025": 20.19, "ivc_set2025": 20.19, "ivc_ott2025": 20.19, "ivc_nov2025": 20.19, "ivc_dic2025": 20.19, "ivc_13a2025": 20.19, "competenza_lorda_2025": 540.02, "ivc_percepita_2025": 177.66, "imponibile_prev_2025": 362.36, "ritenuta_prev_2025": 40.4, "lordo_netto_contributi_2025": 321.96, "imposta_2025": 74.05, "totale_netto_2025": 247.91, "incremento2026": 83.09, "ivc_gen2026": 20.19, "ivc_feb2026": 20.19, "ivc_mar2026": 20.19, "ivc_apr2026": 20.19, "ivc_mag2026": 20.19, "ivc_giu2026": 20.19, "ivc_lug2026": 20.19, "ivc_ago2026": 20.19, "competenza_lorda_2026": 664.72, "ivc_percepita_2026": 161.52, "imponibile_prev_2026": 503.2, "ritenuta_prev_2026": 56.11, "lordo_netto_contributi_2026": 447.09, "imposta_2026": 102.83, "totale_netto_2026": 344.26, "totale_2025_2026": 592.17}, "28 - 34": {"incremento2025": 43.31, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 12.63, "ivc_mag2025": 12.63, "ivc_giu2025": 12.63, "ivc_lug2025": 21.05, "ivc_ago2025": 21.05, "ivc_set2025": 21.05, "ivc_ott2025": 21.05, "ivc_nov2025": 21.05, "ivc_dic2025": 21.05, "ivc_13a2025": 21.05, "competenza_lorda_2025": 563.03, "ivc_percepita_2025": 185.24, "imponibile_prev_2025": 377.79, "ritenuta_prev_2025": 42.12, "lordo_netto_contributi_2025": 335.67, "imposta_2025": 77.2, "totale_netto_2025": 258.46, "incremento2026": 86.63, "ivc_gen2026": 21.05, "ivc_feb2026": 21.05, "ivc_mar2026": 21.05, "ivc_apr2026": 21.05, "ivc_mag2026": 21.05, "ivc_giu2026": 21.05, "ivc_lug2026": 21.05, "ivc_ago2026": 21.05, "competenza_lorda_2026": 693.04, "ivc_percepita_2026": 168.4, "imponibile_prev_2026": 524.64, "ritenuta_prev_2026": 58.5, "lordo_netto_contributi_2026": 466.14, "imposta_2026": 107.21, "totale_netto_2026": 358.93, "totale_2025_2026": 617.39}, "da 35": {"incremento2025": 44.67, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 13.03, "ivc_mag2025": 13.03, "ivc_giu2025": 13.03, "ivc_lug2025": 21.71, "ivc_ago2025": 21.71, "ivc_set2025": 21.71, "ivc_ott2025": 21.71, "ivc_nov2025": 21.71, "ivc_dic2025": 21.71, "ivc_13a2025": 21.71, "competenza_lorda_2025": 580.71, "ivc_percepita_2025": 191.06, "imponibile_prev_2025": 389.65, "ritenuta_prev_2025": 43.45, "lordo_netto_contributi_2025": 346.2, "imposta_2025": 79.63, "totale_netto_2025": 266.58, "incremento2026": 89.34, "ivc_gen2026": 21.71, "ivc_feb2026": 21.71, "ivc_mar2026": 21.71, "ivc_apr2026": 21.71, "ivc_mag2026": 21.71, "ivc_giu2026": 21.71, "ivc_lug2026": 21.71, "ivc_ago2026": 21.71, "competenza_lorda_2026": 714.72, "ivc_percepita_2026": 173.68, "imponibile_prev_2026": 541.04, "ritenuta_prev_2026": 60.33, "lordo_netto_contributi_2026": 480.71, "imposta_2026": 110.56, "totale_netto_2026": 370.15, "totale_2025_2026": 636.73}}, "Funzionario/DSGA": {"0 - 8": {"incremento2025": 43.7, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 12.74, "ivc_mag2025": 12.74, "ivc_giu2025": 12.74, "ivc_lug2025": 21.24, "ivc_ago2025": 21.24, "ivc_set2025": 21.24, "ivc_ott2025": 21.24, "ivc_nov2025": 21.24, "ivc_dic2025": 21.24, "ivc_13a2025": 21.24, "competenza_lorda_2025": 568.1, "ivc_percepita_2025": 186.9, "imponibile_prev_2025": 381.2, "ritenuta_prev_2025": 42.5, "lordo_netto_contributi_2025": 338.7, "imposta_2025": 77.9, "totale_netto_2025": 260.8, "incremento2026": 87.41, "ivc_gen2026": 21.24, "ivc_feb2026": 21.24, "ivc_mar2026": 21.24, "ivc_apr2026": 21.24, "ivc_mag2026": 21.24, "ivc_giu2026": 21.24, "ivc_lug2026": 21.24, "ivc_ago2026": 21.24, "competenza_lorda_2026": 699.28, "ivc_percepita_2026": 169.92, "imponibile_prev_2026": 529.36, "ritenuta_prev_2026": 59.02, "lordo_netto_contributi_2026": 470.34, "imposta_2026": 108.18, "totale_netto_2026": 362.16, "totale_2025_2026": 622.96}, "9 - 14": {"incremento2025": 48.73, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 14.21, "ivc_mag2025": 14.21, "ivc_giu2025": 14.21, "ivc_lug2025": 23.69, "ivc_ago2025": 23.69, "ivc_set2025": 23.69, "ivc_ott2025": 23.69, "ivc_nov2025": 23.69, "ivc_dic2025": 23.69, "ivc_13a2025": 23.69, "competenza_lorda_2025": 633.49, "ivc_percepita_2025": 208.46, "imponibile_prev_2025": 425.03, "ritenuta_prev_2025": 47.39, "lordo_netto_contributi_2025": 377.64, "imposta_2025": 86.86, "totale_netto_2025": 290.78, "incremento2026": 97.48, "ivc_gen2026": 23.69, "ivc_feb2026": 23.69, "ivc_mar2026": 23.69, "ivc_apr2026": 23.69, "ivc_mag2026": 23.69, "ivc_giu2026": 23.69, "ivc_lug2026": 23.69, "ivc_ago2026": 23.69, "competenza_lorda_2026": 779.84, "ivc_percepita_2026": 189.52, "imponibile_prev_2026": 590.32, "ritenuta_prev_2026": 65.82, "lordo_netto_contributi_2026": 524.5, "imposta_2026": 120.63, "totale_netto_2026": 403.86, "totale_2025_2026": 694.65}, "15 - 20": {"incremento2025": 53.22, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 15.52, "ivc_mag2025": 15.52, "ivc_giu2025": 15.52, "ivc_lug2025": 25.87, "ivc_ago2025": 25.87, "ivc_set2025": 25.87, "ivc_ott2025": 25.87, "ivc_nov2025": 25.87, "ivc_dic2025": 25.87, "ivc_13a2025": 25.87, "competenza_lorda_2025": 691.86, "ivc_percepita_2025": 227.65, "imponibile_prev_2025": 464.21, "ritenuta_prev_2025": 51.76, "lordo_netto_contributi_2025": 412.45, "imposta_2025": 94.86, "totale_netto_2025": 317.59, "incremento2026": 106.45, "ivc_gen2026": 25.87, "ivc_feb2026": 25.87, "ivc_mar2026": 25.87, "ivc_apr2026": 25.87, "ivc_mag2026": 25.87, "ivc_giu2026": 25.87, "ivc_lug2026": 25.87, "ivc_ago2026": 25.87, "competenza_lorda_2026": 851.6, "ivc_percepita_2026": 206.96, "imponibile_prev_2026": 644.64, "ritenuta_prev_2026": 71.88, "lordo_netto_contributi_2026": 572.76, "imposta_2026": 131.74, "totale_netto_2026": 441.03, "totale_2025_2026": 758.61}, "21 - 27": {"incremento2025": 58.02, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 16.92, "ivc_mag2025": 16.92, "ivc_giu2025": 16.92, "ivc_lug2025": 28.2, "ivc_ago2025": 28.2, "ivc_set2025": 28.2, "ivc_ott2025": 28.2, "ivc_nov2025": 28.2, "ivc_dic2025": 28.2, "ivc_13a2025": 28.2, "competenza_lorda_2025": 754.26, "ivc_percepita_2025": 248.16, "imponibile_prev_2025": 506.1, "ritenuta_prev_2025": 56.43, "lordo_netto_contributi_2025": 449.67, "imposta_2025": 103.42, "totale_netto_2025": 346.25, "incremento2026": 116.05, "ivc_gen2026": 28.2, "ivc_feb2026": 28.2, "ivc_mar2026": 28.2, "ivc_apr2026": 28.2, "ivc_mag2026": 28.2, "ivc_giu2026": 28.2, "ivc_lug2026": 28.2, "ivc_ago2026": 28.2, "competenza_lorda_2026": 928.4, "ivc_percepita_2026": 225.6, "imponibile_prev_2026": 702.8, "ritenuta_prev_2026": 78.36, "lordo_netto_contributi_2026": 624.44, "imposta_2026": 143.62, "totale_netto_2026": 480.82, "totale_2025_2026": 827.06}, "28 - 34": {"incremento2025": 63.02, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 18.38, "ivc_mag2025": 18.38, "ivc_giu2025": 18.38, "ivc_lug2025": 30.63, "ivc_ago2025": 30.63, "ivc_set2025": 30.63, "ivc_ott2025": 30.63, "ivc_nov2025": 30.63, "ivc_dic2025": 30.63, "ivc_13a2025": 30.63, "competenza_lorda_2025": 819.26, "ivc_percepita_2025": 269.55, "imponibile_prev_2025": 549.71, "ritenuta_prev_2025": 61.29, "lordo_netto_contributi_2025": 488.42, "imposta_2025": 112.34, "totale_netto_2025": 376.08, "incremento2026": 126.06, "ivc_gen2026": 30.63, "ivc_feb2026": 30.63, "ivc_mar2026": 30.63, "ivc_apr2026": 30.63, "ivc_mag2026": 30.63, "ivc_giu2026": 30.63, "ivc_lug2026": 30.63, "ivc_ago2026": 30.63, "competenza_lorda_2026": 1008.48, "ivc_percepita_2026": 245.04, "imponibile_prev_2026": 763.44, "ritenuta_prev_2026": 85.12, "lordo_netto_contributi_2026": 678.32, "imposta_2026": 156.01, "totale_netto_2026": 522.3, "totale_2025_2026": 898.39}, "da 35": {"incremento2025": 67.9, "ivc_gen2025": 0, "ivc_feb2025": 0, "ivc_mar2025": 0, "ivc_apr2025": 19.8, "ivc_mag2025": 19.8, "ivc_giu2025": 19.8, "ivc_lug2025": 33, "ivc_ago2025": 33, "ivc_set2025": 33, "ivc_ott2025": 33, "ivc_nov2025": 33, "ivc_dic2025": 33, "ivc_13a2025": 33, "competenza_lorda_2025": 882.7, "ivc_percepita_2025": 290.4, "imponibile_prev_2025": 592.3, "ritenuta_prev_2025": 66.04, "lordo_netto_contributi_2025": 526.26, "imposta_2025": 121.04, "totale_netto_2025": 405.22, "incremento2026": 135.81, "ivc_gen2026": 33, "ivc_feb2026": 33, "ivc_mar2026": 33, "ivc_apr2026": 33, "ivc_mag2026": 33, "ivc_giu2026": 33, "ivc_lug2026": 33, "ivc_ago2026": 33, "competenza_lorda_2026": 1086.48, "ivc_percepita_2026": 264, "imponibile_prev_2026": 822.48, "ritenuta_prev_2026": 91.71, "lordo_netto_contributi_2026": 730.77, "imposta_2026": 168.08, "totale_netto_2026": 562.7, "totale_2025_2026": 967.91}}}};
+// Timeline of periods: 13 "mensilità" for 2025 (12 months + tredicesima) + 8 months for 2026 (gen-ago)
+const PERIODS_2025 = [
+  { label: 'Gennaio 2025', ivcKey: 'ivc_gen2025' },
+  { label: 'Febbraio 2025', ivcKey: 'ivc_feb2025' },
+  { label: 'Marzo 2025', ivcKey: 'ivc_mar2025' },
+  { label: 'Aprile 2025', ivcKey: 'ivc_apr2025' },
+  { label: 'Maggio 2025', ivcKey: 'ivc_mag2025' },
+  { label: 'Giugno 2025', ivcKey: 'ivc_giu2025' },
+  { label: 'Luglio 2025', ivcKey: 'ivc_lug2025' },
+  { label: 'Agosto 2025', ivcKey: 'ivc_ago2025' },
+  { label: 'Settembre 2025', ivcKey: 'ivc_set2025' },
+  { label: 'Ottobre 2025', ivcKey: 'ivc_ott2025' },
+  { label: 'Novembre 2025', ivcKey: 'ivc_nov2025' },
+  { label: 'Dicembre 2025', ivcKey: 'ivc_dic2025' },
+  { label: 'Tredicesima 2025', ivcKey: 'ivc_13a2025' },
+];
+const PERIODS_2026 = [
+  { label: 'Gennaio 2026', ivcKey: 'ivc_gen2026' },
+  { label: 'Febbraio 2026', ivcKey: 'ivc_feb2026' },
+  { label: 'Marzo 2026', ivcKey: 'ivc_mar2026' },
+  { label: 'Aprile 2026', ivcKey: 'ivc_apr2026' },
+  { label: 'Maggio 2026', ivcKey: 'ivc_mag2026' },
+  { label: 'Giugno 2026', ivcKey: 'ivc_giu2026' },
+  { label: 'Luglio 2026', ivcKey: 'ivc_lug2026' },
+  { label: 'Agosto 2026', ivcKey: 'ivc_ago2026' },
+];
+function buildTimeline(rec) {
+  const t = [];
+  PERIODS_2025.forEach(p => t.push({ label: p.label, increment: rec.incremento2025, ivc: rec[p.ivcKey] }));
+  PERIODS_2026.forEach(p => t.push({ label: p.label, increment: rec.incremento2026, ivc: rec[p.ivcKey] }));
+  return t;
+}
+const state = { sheet: null, profile: null, band: null, fromIdx: 0, toIdx: 20 };
+function fmtEuro(n) {
+  return n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+}
+function round2(n) { return Math.round(n * 100) / 100; }
+function init() {
+  const sheets = Object.keys(DATA);
+  state.sheet = sheets[0];
+  const profiles = Object.keys(DATA[state.sheet]);
+  state.profile = profiles[0];
+  const bands = Object.keys(DATA[state.sheet][state.profile]);
+  state.band = bands[0];
+  renderSheetTabs();
+  renderProfileSelect();
+  renderBandGrid();
+  renderRangeSelects();
+  renderResult();
+}
+function renderSheetTabs() {
+  const el = document.getElementById('sheetTabs');
+  el.innerHTML = '';
+  Object.keys(DATA).forEach(sheet => {
+    const btn = document.createElement('button');
+    btn.className = 'tabbtn' + (sheet === state.sheet ? ' active' : '');
+    btn.textContent = sheet === 'Docenti' ? 'Docenti' : 'Personale ATA';
+    btn.onclick = () => {
+      state.sheet = sheet;
+      const profiles = Object.keys(DATA[state.sheet]);
+      state.profile = profiles[0];
+      const bands = Object.keys(DATA[state.sheet][state.profile]);
+      state.band = bands[0];
+      renderSheetTabs();
+      renderProfileSelect();
+      renderBandGrid();
+      renderResult();
+    };
+    el.appendChild(btn);
+  });
+}
+function renderProfileSelect() {
+  const el = document.getElementById('profileSelect');
+  el.innerHTML = '';
+  Object.keys(DATA[state.sheet]).forEach(profile => {
+    const opt = document.createElement('option');
+    opt.value = profile;
+    opt.textContent = profile;
+    if (profile === state.profile) opt.selected = true;
+    el.appendChild(opt);
+  });
+  el.onchange = () => {
+    state.profile = el.value;
+    const bands = Object.keys(DATA[state.sheet][state.profile]);
+    if (!bands.includes(state.band)) state.band = bands[0];
+    renderBandGrid();
+    renderResult();
+  };
+}
+function renderBandGrid() {
+  const el = document.getElementById('bandGrid');
+  el.innerHTML = '';
+  Object.keys(DATA[state.sheet][state.profile]).forEach(band => {
+    const btn = document.createElement('button');
+    btn.className = 'band-btn' + (band === state.band ? ' active' : '');
+    btn.textContent = band;
+    btn.onclick = () => {
+      state.band = band;
+      renderBandGrid();
+      renderResult();
+    };
+    el.appendChild(btn);
+  });
+}
+function renderRangeSelects() {
+  const fromEl = document.getElementById('fromSelect');
+  const toEl = document.getElementById('toSelect');
+  fromEl.innerHTML = '';
+  toEl.innerHTML = '';
+  const allLabels = PERIODS_2025.map(p => p.label).concat(PERIODS_2026.map(p => p.label));
+  allLabels.forEach((label, i) => {
+    const o1 = document.createElement('option');
+    o1.value = i; o1.textContent = 'Da: ' + label;
+    if (i === state.fromIdx) o1.selected = true;
+    fromEl.appendChild(o1);
+    const o2 = document.createElement('option');
+    o2.value = i; o2.textContent = 'A: ' + label;
+    if (i === state.toIdx) o2.selected = true;
+    toEl.appendChild(o2);
+  });
+  fromEl.onchange = () => { state.fromIdx = parseInt(fromEl.value, 10); renderResult(); };
+  toEl.onchange = () => { state.toIdx = parseInt(toEl.value, 10); renderResult(); };
+}
+function renderResult() {
+  const rec = DATA[state.sheet][state.profile][state.band];
+  const timeline = buildTimeline(rec);
+  const errEl = document.getElementById('rangeError');
+  if (state.fromIdx > state.toIdx) {
+    errEl.style.display = 'block';
+    document.getElementById('totalValue').textContent = '—';
+    document.getElementById('rangeLabel').textContent = '';
+    document.getElementById('detailTable').innerHTML = '';
+    document.getElementById('monthlyTable').innerHTML = '';
+    return;
+  }
+  errEl.style.display = 'none';
+  const selected = timeline.slice(state.fromIdx, state.toIdx + 1);
+  const grossTotal = round2(selected.reduce((s, p) => s + p.increment, 0));
+  const ivcTotal = round2(selected.reduce((s, p) => s + p.ivc, 0));
+  const imponibile = round2(grossTotal - ivcTotal);
+  const ritenuta = round2(imponibile * 0.1115);
+  const lordoNettoContributi = round2(imponibile - ritenuta);
+  const imposta = round2(lordoNettoContributi * 0.23);
+  const netto = round2(lordoNettoContributi - imposta);
+  document.getElementById('totalValue').textContent = fmtEuro(netto);
+  document.getElementById('rangeLabel').textContent = `${selected[0].label} → ${selected[selected.length - 1].label} (${selected.length} ${selected.length === 1 ? 'mensilità' : 'mensilità'})`;
+  const table = document.getElementById('detailTable');
+  const rows = [
+    ['Competenza lorda (periodo selezionato)', grossTotal],
+    ['IVC percepita (periodo selezionato)', ivcTotal],
+    ['Imponibile previdenziale', imponibile],
+    ['Ritenuta previdenziale 11,15%', ritenuta],
+    ['Lordo netto contributi', lordoNettoContributi],
+    ['Imposta IRPEF 23%', imposta],
+    ['TOTALE NETTO LIQUIDATO', netto],
+  ];
+  table.innerHTML = rows.map((r, i) => {
+    const isTotal = i === rows.length - 1;
+    return `<tr class="${isTotal ? 'total' : ''}"><td class="k">${r[0]}</td><td class="v">${fmtEuro(r[1])}</td></tr>`;
+  }).join('');
+  const mTable = document.getElementById('monthlyTable');
+  mTable.innerHTML = selected.map(p => {
+    return `<tr><td class="k">${p.label}</td><td class="v">Incremento ${fmtEuro(p.increment)} · IVC ${fmtEuro(p.ivc)}</td></tr>`;
+  }).join('');
+}
+init();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
